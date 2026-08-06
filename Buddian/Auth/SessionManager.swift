@@ -15,16 +15,40 @@ final class SessionManager: ObservableObject {
         loadFromKeychain(account: sessionTokenKey)
     }
 
-    var userUID: String? {
+    nonisolated var userUID: String? {
         UserDefaults.standard.string(forKey: userUIDKey)
     }
 
+    nonisolated var userID: Int? {
+        guard let value = userUID else { return nil }
+        return Int(value)
+    }
     var userEmail: String? {
         UserDefaults.standard.string(forKey: userEmailKey)
     }
 
     private init() {
+        applyUITestArgumentsIfNeeded()
         isAuthenticated = sessionToken != nil
+    }
+
+    private func applyUITestArgumentsIfNeeded() {
+        let args = ProcessInfo.processInfo.arguments
+        guard args.contains("-UITestReset") || args.contains("-UITestToken") else { return }
+        if args.contains("-UITestReset") {
+            clearSession()
+        }
+        if let index = args.firstIndex(of: "-UITestToken"), index + 1 < args.count {
+            let token = args[index + 1]
+            let uid = Self.argumentValue(after: "-UITestUID", in: args) ?? "12345"
+            let email = Self.argumentValue(after: "-UITestEmail", in: args) ?? "uitest@buddian.test"
+            saveSession(token: token, uid: uid, email: email)
+        }
+    }
+
+    private static func argumentValue(after flag: String, in args: [String]) -> String? {
+        guard let index = args.firstIndex(of: flag), index + 1 < args.count else { return nil }
+        return args[index + 1]
     }
 
     func saveSession(token: String, uid: String, email: String?) {

@@ -25,6 +25,11 @@ jobs:
           GOOGLE_SERVICE_INFO_PLIST: ${{ secrets.GOOGLE_SERVICE_INFO_PLIST }}
         run: echo "$GOOGLE_SERVICE_INFO_PLIST" | base64 --decode > Buddian/GoogleService-Info.plist
 
+      - name: Inject RevenueCat SDK key
+        env:
+          REVENUECAT_PUBLIC_SDK_KEY: ${{ secrets.REVENUECAT_PUBLIC_SDK_KEY }}
+        run: echo "REVENUECAT_PUBLIC_SDK_KEY = $REVENUECAT_PUBLIC_SDK_KEY" > Buddian/Config.xcconfig
+
       - name: List available Xcode versions
         run: ls /Applications/Xcode*.app 2>/dev/null || echo "No Xcode found"
 

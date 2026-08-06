@@ -4,139 +4,98 @@ import Foundation
 class APIClient {
     static let shared = APIClient()
 
-    private let baseURL = URL(string: "https://api.buddian.com")!
+    private let baseURL: URL
     private let session: URLSession
 
     var sessionToken: String?
 
     private init() {
         let config = URLSessionConfiguration.default
-        config.timeoutIntervalForRequest = 30
+        config.timeoutIntervalForRequest = 60
         self.session = URLSession(configuration: config)
+        self.baseURL = Self.configuredBaseURL()
 
         // Restore session from Keychain on init
         sessionToken = SessionManager.shared.sessionToken
     }
 
-    func healthCheck() async throws -> HealthResponse {
-        try await get(path: "/health")
-    }
-
-    func fetchModels() async throws -> [RemoteModel] {
-        let response: ModelsResponse = try await get(path: "/models")
-        return response.data
-    }
-
-    func fetchAccount() async throws -> AccountResponse {
-        try await get(path: "/web/me")
-    }
-
-    func fetchGenerations() async throws -> [Generation] {
-        let response: GenerationsResponse = try await get(path: "/generations")
-        return response.data
-    }
-
-    struct GenerationSubmitRequest: Encodable {
-        let modelId: String
-        let prompt: String
-        let negativePrompt: String?
-        let width: Int?
-        let height: Int?
-        let steps: Int?
-        let cfgScale: Double?
-        let numImages: Int?
-
-        enum CodingKeys: String, CodingKey {
-            case modelId = "model_id"
-            case prompt
-            case negativePrompt = "negative_prompt"
-            case width, height, steps
-            case cfgScale = "cfg_scale"
-            case numImages = "num_images"
+    private static func configuredBaseURL() -> URL {
+        let args = ProcessInfo.processInfo.arguments
+        if let index = args.firstIndex(of: "-UITestBaseURL"), index + 1 < args.count,
+           let url = URL(string: args[index + 1]) {
+            return url
         }
+        return URL(string: "https://api.buddian.com")!
     }
 
-    struct GenerationSubmitResponse: Codable {
-        let jobId: String
-        let status: String
-        let estimatedSeconds: Int
-        let costEstimate: Double
+    // MARK: - Core request
 
-        enum CodingKeys: String, CodingKey {
-            case jobId = "job_id"
-            case status
-            case estimatedSeconds = "estimated_seconds"
-            case costEstimate = "cost_estimate"
+    private func makeRequest(
+        method: String,
+        path: String,
+        query: [URLQueryItem]? = nil,
+        body: (any Encodable)? = nil
+    ) throws -> URLRequest {
+        var components = URLComponents(url: baseURL.appendingPathComponent(path), resolvingAgainstBaseURL: false)
+        if let query, !query.isEmpty {
+            components?.queryItems = query
         }
-    }
-
-    func submitGeneration(_ request: GenerationSubmitRequest) async throws -> GenerationSubmitResponse {
-        try await post(path: "/generations", body: request)
-    }
-
-    func fetchGeneration(jobId: String) async throws -> Generation {
-        try await get(path: "/generations/\(jobId)")
-    }
-
-    func downloadResult(jobId: String) async throws -> Data {
-        guard let jobID = Int(jobId) else {
+        guard let url = components?.url else {
             throw APIError.invalidURL
         }
-        let url = baseURL.appendingPathComponent("/generations/\(jobID)/result")
         var request = URLRequest(url: url)
-        request.httpMethod = "GET"
+        request.httpMethod = method
+        request.setValue("application/json", forHTTPHeaderField: "Accept")
+
+        if let body {
+            request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+            request.httpBody = try JSONEncoder().encode(body)
+        }
 
         if let token = sessionToken {
             request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
         }
+        return request
+    }
+
+    private func request<T: Decodable>(
+        method: String,
+        path: String,
+        query: [URLQueryItem]? = nil,
+        body: (any Encodable)? = nil
+    ) async throws -> T {
+        let request = try makeRequest(method: method, path: path, query: query, body: body)
 
         let (data, response) = try await session.data(for: request)
         try validateResponse(response, data: data)
+
+        do {
+            return try JSONDecoder().decode(T.self, from: data)
+        } catch {
+            throw APIError.decodingFailed(error)
+        }
+    }
+
+    private func requestNoContent(
+        method: String,
+        path: String,
+        query: [URLQueryItem]? = nil,
+        body: (any Encodable)? = nil
+    ) async throws {
+        let request = try makeRequest(method: method, path: path, query: query, body: body)
+        let (data, response) = try await session.data(for: request)
+        try validateResponse(response, data: data)
+    }
+
+    func rawData(
+        method: String = "GET",
+        path: String,
+        query: [URLQueryItem]? = nil
+    ) async throws -> Data {
+        let request = try makeRequest(method: method, path: path, query: query)
+        let (data, response) = try await session.data(for: request)
+        try validateResponse(response, data: data)
         return data
-    }
-
-    func post<Body: Encodable, T: Decodable>(path: String, body: Body) async throws -> T {
-        let url = baseURL.appendingPathComponent(path)
-        var request = URLRequest(url: url)
-        request.httpMethod = "POST"
-        request.setValue("application/json", forHTTPHeaderField: "Content-Type")
-        request.setValue("application/json", forHTTPHeaderField: "Accept")
-        request.httpBody = try JSONEncoder().encode(body)
-
-        if let token = sessionToken {
-            request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
-        }
-
-        do {
-            let (data, response) = try await session.data(for: request)
-            try validateResponse(response, data: data)
-            return try JSONDecoder().decode(T.self, from: data)
-        } catch let error as APIError {
-            throw error
-        } catch {
-            throw APIError.networkError(error)
-        }
-    }
-
-    func get<T: Decodable>(path: String) async throws -> T {
-        let url = baseURL.appendingPathComponent(path)
-        var request = URLRequest(url: url)
-        request.httpMethod = "GET"
-        request.setValue("application/json", forHTTPHeaderField: "Accept")
-
-        if let token = sessionToken {
-            request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
-        }
-
-        do {
-            let (data, response) = try await session.data(for: request)
-            try validateResponse(response, data: data)
-            return try JSONDecoder().decode(T.self, from: data)
-        } catch let error as APIError {
-            throw error
-        } catch {
-            throw APIError.networkError(error)
-        }
     }
 
     private func validateResponse(_ response: URLResponse, data: Data) throws {
@@ -145,8 +104,48 @@ class APIClient {
         }
 
         guard (200...299).contains(httpResponse.statusCode) else {
-            let body = String(data: data, encoding: .utf8)
-            throw APIError.serverError(httpResponse.statusCode, body)
+            let detail = Self.errorDetail(from: data)
+            throw APIError.serverError(httpResponse.statusCode, detail)
         }
+    }
+
+    private static func errorDetail(from data: Data) -> String? {
+        guard let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else {
+            return nil
+        }
+        if let detail = json["detail"] as? String, !detail.isEmpty {
+            return detail
+        }
+        if let detail = json["detail"] as? [String: Any],
+           let message = detail["message"] as? String {
+            return message
+        }
+        return nil
+    }
+
+    // MARK: - Convenience
+
+    func get<T: Decodable>(_ path: String, query: [URLQueryItem]? = nil) async throws -> T {
+        try await request(method: "GET", path: path, query: query)
+    }
+
+    func post<T: Decodable>(_ path: String, body: (any Encodable)? = nil) async throws -> T {
+        try await request(method: "POST", path: path, body: body)
+    }
+
+    func postNoContent(_ path: String, body: (any Encodable)? = nil) async throws {
+        try await requestNoContent(method: "POST", path: path, body: body)
+    }
+
+    func put<T: Decodable>(_ path: String, body: (any Encodable)? = nil) async throws -> T {
+        try await request(method: "PUT", path: path, body: body)
+    }
+
+    func putNoContent(_ path: String, body: (any Encodable)? = nil) async throws {
+        try await requestNoContent(method: "PUT", path: path, body: body)
+    }
+
+    func delete<T: Decodable>(_ path: String) async throws -> T {
+        try await request(method: "DELETE", path: path)
     }
 }

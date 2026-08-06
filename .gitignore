@@ -43,8 +43,14 @@ fastlane/test_output
 build.log
 error.log
 
+# UI test artifacts (test.sh "keep" copies results here)
+test-results/
+
 # Firebase (client config, injected via CI secret)
 GoogleService-Info.plist
+
+# RevenueCat public SDK key (injected via CI secret; see Config.xcconfig.example)
+Config.xcconfig
 
 # macOS
 .DS_Store

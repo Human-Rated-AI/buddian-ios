@@ -1,26 +1,45 @@
 import SwiftUI
 
 struct ContentView: View {
+    @StateObject private var sessionManager = SessionManager.shared
+
     var body: some View {
+        Group {
+            if sessionManager.isAuthenticated {
+                mainTabs
+            } else {
+                LoginView()
+                    .environmentObject(sessionManager)
+            }
+        }
+        .animation(.easeInOut(duration: 0.2), value: sessionManager.isAuthenticated)
+    }
+
+    private var mainTabs: some View {
         TabView {
-            GenerateView()
+            FeedView()
                 .tabItem {
-                    Label("Generate", systemImage: "wand.and.stars")
+                    Label("Feed", systemImage: "play.rectangle")
                 }
 
-            ModelsView()
+            CreateView()
                 .tabItem {
-                    Label("Models", systemImage: "cpu")
+                    Label("Create", systemImage: "plus.circle")
                 }
 
-            LibraryView()
+            AssetsView()
                 .tabItem {
-                    Label("Library", systemImage: "photo.on.rectangle")
+                    Label("Assets", systemImage: "square.grid.2x2")
                 }
 
-            WalletView()
+            StudioView()
                 .tabItem {
-                    Label("Wallet", systemImage: "creditcard")
+                    Label("Studio", systemImage: "film.stack")
+                }
+
+            ProfileView()
+                .tabItem {
+                    Label("Profile", systemImage: "person.crop.circle")
                 }
         }
     }

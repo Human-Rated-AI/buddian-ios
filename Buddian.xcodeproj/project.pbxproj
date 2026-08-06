@@ -10,24 +10,13 @@
 		A10001000000000000000001 /* BuddianApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10002000000000000000001; };
 		A10001000000000000000002 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10002000000000000000002; };
 		A10001000000000000000003 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = A10002000000000000000003; };
-		A10001000000000000000004 /* GenerateView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10002000000000000000005; };
-		A10001000000000000000005 /* ModelsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10002000000000000000006; };
-		A10001000000000000000006 /* LibraryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10002000000000000000007; };
-		A10001000000000000000007 /* WalletView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10002000000000000000008; };
 		A10001000000000000000009 /* CardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1000200000000000000000A; };
 		A1000100000000000000000A /* PrimaryButton.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1000200000000000000000B; };
 		A1000100000000000000000B /* SectionHeader.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1000200000000000000000C; };
 		A1000100000000000000000C /* EmptyStateView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1000200000000000000000D; };
 		A1000100000000000000000D /* APIError.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1000200000000000000000E; };
-		A1000100000000000000000E /* HealthResponse.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1000200000000000000000F; };
 		A1000100000000000000000F /* APIClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10002000000000000000011; };
-		A10001000000000000000010 /* AIModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10002000000000000000012; };
-		A10001000000000000000020 /* Generation.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10002000000000000000020; };
-		A10001000000000000000021 /* GenerationsResponse.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10002000000000000000021; };
 		A10001000000000000000011 /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10002000000000000000013; };
-		A10001000000000000000012 /* ModelsResponse.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10002000000000000000014; };
-		A10001000000000000000013 /* AccountResponse.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10002000000000000000015; };
-		A10001000000000000000014 /* ModelCache.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10002000000000000000016; };
 		A10001000000000000000015 /* AuthService.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10002000000000000000017; };
 		A10001000000000000000016 /* SessionManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10002000000000000000018; };
 		A10001000000000000000017 /* LoginView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10002000000000000000019; };
@@ -36,32 +25,52 @@
 		A1000100000000000000001A /* FirebaseCore in Frameworks */ = {isa = PBXBuildFile; productRef = A1000B000000000000000002; };
 		A1000100000000000000001C /* GoogleSignIn in Frameworks */ = {isa = PBXBuildFile; productRef = A1000B000000000000000004; };
 		A1000100000000000000001D /* IAPManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10002000000000000000023; };
-		A1000100000000000000001E /* NotificationManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10002000000000000000024; };
+		A10001000000000000000030 /* UserMe.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10002000000000000000030; };
+		A10001000000000000000031 /* BillingPlans.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10002000000000000000031; };
+		A10001000000000000000032 /* GenerationModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10002000000000000000032; };
+		A10001000000000000000033 /* Video.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10002000000000000000033; };
+		A10001000000000000000034 /* Asset.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10002000000000000000034; };
+		A10001000000000000000035 /* Dashboard.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10002000000000000000035; };
+		A10001000000000000000036 /* Config.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10002000000000000000036; };
+		A10001000000000000000037 /* APIClient+Billing.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10002000000000000000037; };
+		A10001000000000000000038 /* APIClient+Generation.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10002000000000000000038; };
+		A10001000000000000000039 /* APIClient+Social.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10002000000000000000039; };
+		A1000100000000000000003A /* APIClient+Assets.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1000200000000000000003A; };
+		A1000100000000000000003B /* UserStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1000200000000000000003B; };
+		A1000100000000000000003C /* PurchaseGateView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1000200000000000000003C; };
+		A1000100000000000000003D /* FeedView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1000200000000000000003D; };
+		A1000100000000000000003E /* VideoPlayerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1000200000000000000003E; };
+		A1000100000000000000003F /* CreateView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1000200000000000000003F; };
+		A10001000000000000000040 /* AssetsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10002000000000000000040; };
+		A10001000000000000000041 /* StudioView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10002000000000000000041; };
+		A10001000000000000000042 /* DashboardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10002000000000000000042; };
+		A10001000000000000000043 /* ProfileView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10002000000000000000043; };
+		A10001000000000000000044 /* RevenueCat in Frameworks */ = {isa = PBXBuildFile; productRef = A1000B000000000000000003; };
+		B10001000000000000000001 /* BuddianUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10003000000000000000001; };
 /* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		B10002000000000000000001 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = A10008000000000000000001 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = A10005000000000000000001;
+			remoteInfo = Buddian;
+		};
+/* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
 		A10002000000000000000001 /* BuddianApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BuddianApp.swift; sourceTree = "<group>"; };
 		A10002000000000000000002 /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
 		A10002000000000000000003 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		A10002000000000000000004 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
-		A10002000000000000000005 /* GenerateView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GenerateView.swift; sourceTree = "<group>"; };
-		A10002000000000000000006 /* ModelsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ModelsView.swift; sourceTree = "<group>"; };
-		A10002000000000000000007 /* LibraryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LibraryView.swift; sourceTree = "<group>"; };
-		A10002000000000000000008 /* WalletView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WalletView.swift; sourceTree = "<group>"; };
 		A1000200000000000000000A /* CardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CardView.swift; sourceTree = "<group>"; };
 		A1000200000000000000000B /* PrimaryButton.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PrimaryButton.swift; sourceTree = "<group>"; };
 		A1000200000000000000000C /* SectionHeader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SectionHeader.swift; sourceTree = "<group>"; };
 		A1000200000000000000000D /* EmptyStateView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EmptyStateView.swift; sourceTree = "<group>"; };
 		A1000200000000000000000E /* APIError.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = APIError.swift; sourceTree = "<group>"; };
-		A1000200000000000000000F /* HealthResponse.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HealthResponse.swift; sourceTree = "<group>"; };
 		A10002000000000000000011 /* APIClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = APIClient.swift; sourceTree = "<group>"; };
-		A10002000000000000000012 /* AIModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AIModel.swift; sourceTree = "<group>"; };
-		A10002000000000000000020 /* Generation.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Generation.swift; sourceTree = "<group>"; };
-		A10002000000000000000021 /* GenerationsResponse.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GenerationsResponse.swift; sourceTree = "<group>"; };
 		A10002000000000000000013 /* Theme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Theme.swift; sourceTree = "<group>"; };
-		A10002000000000000000014 /* ModelsResponse.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ModelsResponse.swift; sourceTree = "<group>"; };
-		A10002000000000000000015 /* AccountResponse.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AccountResponse.swift; sourceTree = "<group>"; };
-		A10002000000000000000016 /* ModelCache.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ModelCache.swift; sourceTree = "<group>"; };
 		A10002000000000000000010 /* Buddian.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Buddian.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		A10002000000000000000017 /* AuthService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AuthService.swift; sourceTree = "<group>"; };
 		A10002000000000000000018 /* SessionManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SessionManager.swift; sourceTree = "<group>"; };
@@ -69,7 +78,29 @@
 		A1000200000000000000001A /* GoogleService-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "GoogleService-Info.plist"; sourceTree = "<group>"; };
 		A1000200000000000000001B /* Buddian.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = Buddian.entitlements; sourceTree = "<group>"; };
 		A10002000000000000000023 /* IAPManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IAPManager.swift; sourceTree = "<group>"; };
-		A10002000000000000000024 /* NotificationManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotificationManager.swift; sourceTree = "<group>"; };
+		A10002000000000000000030 /* UserMe.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UserMe.swift; sourceTree = "<group>"; };
+		A10002000000000000000031 /* BillingPlans.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BillingPlans.swift; sourceTree = "<group>"; };
+		A10002000000000000000032 /* GenerationModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GenerationModels.swift; sourceTree = "<group>"; };
+		A10002000000000000000033 /* Video.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Video.swift; sourceTree = "<group>"; };
+		A10002000000000000000034 /* Asset.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Asset.swift; sourceTree = "<group>"; };
+		A10002000000000000000035 /* Dashboard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Dashboard.swift; sourceTree = "<group>"; };
+		A10002000000000000000036 /* Config.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Config.swift; sourceTree = "<group>"; };
+		A10002000000000000000037 /* APIClient+Billing.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "APIClient+Billing.swift"; sourceTree = "<group>"; };
+		A10002000000000000000038 /* APIClient+Generation.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "APIClient+Generation.swift"; sourceTree = "<group>"; };
+		A10002000000000000000039 /* APIClient+Social.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "APIClient+Social.swift"; sourceTree = "<group>"; };
+		A1000200000000000000003A /* APIClient+Assets.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "APIClient+Assets.swift"; sourceTree = "<group>"; };
+		A1000200000000000000003B /* UserStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UserStore.swift; sourceTree = "<group>"; };
+		A1000200000000000000003C /* PurchaseGateView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PurchaseGateView.swift; sourceTree = "<group>"; };
+		A1000200000000000000003D /* FeedView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FeedView.swift; sourceTree = "<group>"; };
+		A1000200000000000000003E /* VideoPlayerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VideoPlayerView.swift; sourceTree = "<group>"; };
+		A1000200000000000000003F /* CreateView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CreateView.swift; sourceTree = "<group>"; };
+		A10002000000000000000040 /* AssetsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AssetsView.swift; sourceTree = "<group>"; };
+		A10002000000000000000041 /* StudioView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StudioView.swift; sourceTree = "<group>"; };
+		A10002000000000000000042 /* DashboardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DashboardView.swift; sourceTree = "<group>"; };
+		A10002000000000000000043 /* ProfileView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProfileView.swift; sourceTree = "<group>"; };
+		A10002000000000000000045 /* Config.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Config.xcconfig; sourceTree = "<group>"; };
+		B10003000000000000000001 /* BuddianUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BuddianUITests.swift; sourceTree = "<group>"; };
+		B10003000000000000000002 /* BuddianUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = BuddianUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -80,6 +111,14 @@
 				A10001000000000000000019 /* FirebaseAuth in Frameworks */,
 				A1000100000000000000001A /* FirebaseCore in Frameworks */,
 				A1000100000000000000001C /* GoogleSignIn in Frameworks */,
+				A10001000000000000000044 /* RevenueCat in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		B10004000000000000000001 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -90,6 +129,7 @@
 			isa = PBXGroup;
 			children = (
 				A10004000000000000000002 /* Buddian */,
+				B10005000000000000000001 /* BuddianUITests */,
 				A10004000000000000000003 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -100,7 +140,9 @@
 				A10002000000000000000001 /* BuddianApp.swift */,
 				A10002000000000000000002 /* ContentView.swift */,
 				A10002000000000000000013 /* Theme.swift */,
+				A10002000000000000000036 /* Config.swift */,
 				A10002000000000000000023 /* IAPManager.swift */,
+				A10002000000000000000045 /* Config.xcconfig */,
 				A10004000000000000000008 /* Auth */,
 				A10004000000000000000004 /* Views */,
 				A10004000000000000000005 /* Components */,
@@ -118,6 +160,7 @@
 			isa = PBXGroup;
 			children = (
 				A10002000000000000000010 /* Buddian.app */,
+				B10003000000000000000002 /* BuddianUITests.xctest */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -126,10 +169,13 @@
 			isa = PBXGroup;
 			children = (
 				A10002000000000000000019 /* LoginView.swift */,
-				A10002000000000000000005 /* GenerateView.swift */,
-				A10002000000000000000006 /* ModelsView.swift */,
-				A10002000000000000000007 /* LibraryView.swift */,
-				A10002000000000000000008 /* WalletView.swift */,
+				A1000200000000000000003D /* FeedView.swift */,
+				A1000200000000000000003F /* CreateView.swift */,
+				A1000200000000000000003E /* VideoPlayerView.swift */,
+				A10002000000000000000040 /* AssetsView.swift */,
+				A10002000000000000000041 /* StudioView.swift */,
+				A10002000000000000000042 /* DashboardView.swift */,
+				A10002000000000000000043 /* ProfileView.swift */,
 			);
 			path = Views;
 			sourceTree = "<group>";
@@ -141,6 +187,7 @@
 				A1000200000000000000000B /* PrimaryButton.swift */,
 				A1000200000000000000000C /* SectionHeader.swift */,
 				A1000200000000000000000D /* EmptyStateView.swift */,
+				A1000200000000000000003C /* PurchaseGateView.swift */,
 			);
 			path = Components;
 			sourceTree = "<group>";
@@ -149,13 +196,12 @@
 			isa = PBXGroup;
 			children = (
 				A1000200000000000000000E /* APIError.swift */,
-				A1000200000000000000000F /* HealthResponse.swift */,
 				A10002000000000000000011 /* APIClient.swift */,
-				A10002000000000000000014 /* ModelsResponse.swift */,
-				A10002000000000000000015 /* AccountResponse.swift */,
-				A10002000000000000000016 /* ModelCache.swift */,
-				A10002000000000000000021 /* GenerationsResponse.swift */,
-				A10002000000000000000024 /* NotificationManager.swift */,
+				A10002000000000000000037 /* APIClient+Billing.swift */,
+				A10002000000000000000038 /* APIClient+Generation.swift */,
+				A10002000000000000000039 /* APIClient+Social.swift */,
+				A1000200000000000000003A /* APIClient+Assets.swift */,
+				A1000200000000000000003B /* UserStore.swift */,
 			);
 			path = Networking;
 			sourceTree = "<group>";
@@ -163,8 +209,12 @@
 		A10004000000000000000007 /* Models */ = {
 			isa = PBXGroup;
 			children = (
-				A10002000000000000000012 /* AIModel.swift */,
-				A10002000000000000000020 /* Generation.swift */,
+				A10002000000000000000030 /* UserMe.swift */,
+				A10002000000000000000031 /* BillingPlans.swift */,
+				A10002000000000000000032 /* GenerationModels.swift */,
+				A10002000000000000000033 /* Video.swift */,
+				A10002000000000000000034 /* Asset.swift */,
+				A10002000000000000000035 /* Dashboard.swift */,
 			);
 			path = Models;
 			sourceTree = "<group>";
@@ -176,6 +226,14 @@
 				A10002000000000000000018 /* SessionManager.swift */,
 			);
 			path = Auth;
+			sourceTree = "<group>";
+		};
+		B10005000000000000000001 /* BuddianUITests */ = {
+			isa = PBXGroup;
+			children = (
+				B10003000000000000000001 /* BuddianUITests.swift */,
+			);
+			path = BuddianUITests;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -198,10 +256,29 @@
 				A1000B000000000000000001 /* FirebaseAuth */,
 				A1000B000000000000000002 /* FirebaseCore */,
 				A1000B000000000000000004 /* GoogleSignIn */,
+				A1000B000000000000000003 /* RevenueCat */,
 			);
 			productName = Buddian;
 			productReference = A10002000000000000000010 /* Buddian.app */;
 			productType = "com.apple.product-type.application";
+		};
+		B10006000000000000000001 /* BuddianUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = B1000B000000000000000001 /* Build configuration list for PBXNativeTarget "BuddianUITests" */;
+			buildPhases = (
+				B10008000000000000000001 /* Sources */,
+				B10004000000000000000001 /* Frameworks */,
+				B10007000000000000000001 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				B10009000000000000000001 /* PBXTargetDependency */,
+			);
+			name = BuddianUITests;
+			productName = BuddianUITests;
+			productReference = B10003000000000000000002 /* BuddianUITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
 		};
 /* End PBXNativeTarget section */
 
@@ -215,6 +292,10 @@
 				TargetAttributes = {
 					A10005000000000000000001 = {
 						CreatedOnToolsVersion = 16.0;
+					};
+					B10006000000000000000001 = {
+						CreatedOnToolsVersion = 16.0;
+						TestTargetID = A10005000000000000000001;
 					};
 				};
 			};
@@ -230,12 +311,14 @@
 			packageReferences = (
 				A1000A000000000000000001 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */,
 				A1000A000000000000000002 /* XCRemoteSwiftPackageReference "GoogleSignIn-iOS" */,
+				A1000A000000000000000003 /* XCRemoteSwiftPackageReference "purchases-ios" */,
 			);
 			productRefGroup = A10004000000000000000003 /* Products */;
 			projectDirPath = "";
 			projectRoot = "";
 			targets = (
 				A10005000000000000000001 /* Buddian */,
+				B10006000000000000000001 /* BuddianUITests */,
 			);
 		};
 /* End PBXProject section */
@@ -250,6 +333,13 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		B10007000000000000000001 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
@@ -259,33 +349,57 @@
 			files = (
 				A10001000000000000000001 /* BuddianApp.swift in Sources */,
 				A10001000000000000000002 /* ContentView.swift in Sources */,
-				A10001000000000000000004 /* GenerateView.swift in Sources */,
-				A10001000000000000000005 /* ModelsView.swift in Sources */,
-				A10001000000000000000006 /* LibraryView.swift in Sources */,
-				A10001000000000000000007 /* WalletView.swift in Sources */,
 				A10001000000000000000009 /* CardView.swift in Sources */,
 				A1000100000000000000000A /* PrimaryButton.swift in Sources */,
 				A1000100000000000000000B /* SectionHeader.swift in Sources */,
 				A1000100000000000000000C /* EmptyStateView.swift in Sources */,
 				A1000100000000000000000D /* APIError.swift in Sources */,
-				A1000100000000000000000E /* HealthResponse.swift in Sources */,
 				A1000100000000000000000F /* APIClient.swift in Sources */,
-				A10001000000000000000010 /* AIModel.swift in Sources */,
 				A10001000000000000000011 /* Theme.swift in Sources */,
-				A10001000000000000000012 /* ModelsResponse.swift in Sources */,
-				A10001000000000000000013 /* AccountResponse.swift in Sources */,
-				A10001000000000000000014 /* ModelCache.swift in Sources */,
-				A10001000000000000000020 /* Generation.swift in Sources */,
-				A10001000000000000000021 /* GenerationsResponse.swift in Sources */,
 				A10001000000000000000015 /* AuthService.swift in Sources */,
 				A10001000000000000000016 /* SessionManager.swift in Sources */,
 				A10001000000000000000017 /* LoginView.swift in Sources */,
 				A1000100000000000000001D /* IAPManager.swift in Sources */,
-				A1000100000000000000001E /* NotificationManager.swift in Sources */,
+				A10001000000000000000030 /* UserMe.swift in Sources */,
+				A10001000000000000000031 /* BillingPlans.swift in Sources */,
+				A10001000000000000000032 /* GenerationModels.swift in Sources */,
+				A10001000000000000000033 /* Video.swift in Sources */,
+				A10001000000000000000034 /* Asset.swift in Sources */,
+				A10001000000000000000035 /* Dashboard.swift in Sources */,
+				A10001000000000000000036 /* Config.swift in Sources */,
+				A10001000000000000000037 /* APIClient+Billing.swift in Sources */,
+				A10001000000000000000038 /* APIClient+Generation.swift in Sources */,
+				A10001000000000000000039 /* APIClient+Social.swift in Sources */,
+				A1000100000000000000003A /* APIClient+Assets.swift in Sources */,
+				A1000100000000000000003B /* UserStore.swift in Sources */,
+				A1000100000000000000003C /* PurchaseGateView.swift in Sources */,
+				A1000100000000000000003D /* FeedView.swift in Sources */,
+				A1000100000000000000003E /* VideoPlayerView.swift in Sources */,
+				A1000100000000000000003F /* CreateView.swift in Sources */,
+				A10001000000000000000040 /* AssetsView.swift in Sources */,
+				A10001000000000000000041 /* StudioView.swift in Sources */,
+				A10001000000000000000042 /* DashboardView.swift in Sources */,
+				A10001000000000000000043 /* ProfileView.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		B10008000000000000000001 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				B10001000000000000000001 /* BuddianUITests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		B10009000000000000000001 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = A10005000000000000000001 /* Buddian */;
+			targetProxy = B10002000000000000000001 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
 		A10009000000000000000001 /* Debug */ = {
@@ -409,6 +523,7 @@
 		};
 		A10009000000000000000003 /* Debug */ = {
 			isa = XCBuildConfiguration;
+			baseConfigurationReference = A10002000000000000000045 /* Config.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
@@ -437,6 +552,7 @@
 		};
 		A10009000000000000000004 /* Release */ = {
 			isa = XCBuildConfiguration;
+			baseConfigurationReference = A10002000000000000000045 /* Config.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
@@ -463,6 +579,48 @@
 			};
 			name = Release;
 		};
+		B1000A000000000000000001 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.humanratedai.BuddianUITests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = Buddian;
+			};
+			name = Debug;
+		};
+		B1000A000000000000000002 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.humanratedai.BuddianUITests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = Buddian;
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -480,6 +638,15 @@
 			buildConfigurations = (
 				A10009000000000000000001 /* Debug */,
 				A10009000000000000000002 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		B1000B000000000000000001 /* Build configuration list for PBXNativeTarget "BuddianUITests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				B1000A000000000000000001 /* Debug */,
+				B1000A000000000000000002 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
@@ -503,6 +670,14 @@
 				minimumVersion = 8.0.0;
 			};
 		};
+		A1000A000000000000000003 /* XCRemoteSwiftPackageReference "purchases-ios" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/RevenueCat/purchases-ios.git";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 5.0.0;
+			};
+		};
 /* End XCRemoteSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
@@ -515,6 +690,11 @@
 			isa = XCSwiftPackageProductDependency;
 			package = A1000A000000000000000001 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
 			productName = FirebaseCore;
+		};
+		A1000B000000000000000003 /* RevenueCat */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = A1000A000000000000000003 /* XCRemoteSwiftPackageReference "purchases-ios" */;
+			productName = RevenueCat;
 		};
 		A1000B000000000000000004 /* GoogleSignIn */ = {
 			isa = XCSwiftPackageProductDependency;

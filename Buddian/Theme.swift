@@ -1,19 +1,6 @@
 import SwiftUI
 import UIKit
 
-enum AppTheme {
-    static func badgeBackground(for type: ModelType) -> Color {
-        switch type {
-        case .image: return .blue
-        case .video: return .teal
-        }
-    }
-
-    static func badgeForeground(for type: ModelType) -> Color {
-        .white
-    }
-}
-
 enum HapticManager {
     static func impact(_ style: UIImpactFeedbackGenerator.FeedbackStyle = .medium) {
         let generator = UIImpactFeedbackGenerator(style: style)

@@ -98,17 +98,21 @@ private struct FeedVideoCard: View {
                 .font(.subheadline)
                 .fontWeight(.medium)
                 .lineLimit(2)
+                .frame(height: 38, alignment: .topLeading)
                 .foregroundStyle(.primary)
-            HStack {
+            HStack(alignment: .top) {
                 Text("By #\(video.creatorId)")
                     .font(.caption)
                     .foregroundStyle(.secondary)
+                    .lineLimit(1)
                 Spacer()
                 Label("\(video.likeCount)", systemImage: video.liked ? "heart.fill" : "heart")
                     .font(.caption)
                     .foregroundStyle(video.liked ? .red : .secondary)
+                    .lineLimit(1)
             }
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     @ViewBuilder
@@ -134,10 +138,10 @@ private struct FeedVideoCard: View {
 
     private var thumbnailURL: URL? {
         if let thumbnailUrl = video.thumbnailUrl, !thumbnailUrl.isEmpty {
-            return URL(string: thumbnailUrl)
+            return APIClient.resolvedURL(thumbnailUrl)
         }
         if let resultUrl = video.resultUrl, video.isVideo == false {
-            return URL(string: resultUrl)
+            return APIClient.resolvedURL(resultUrl)
         }
         return nil
     }

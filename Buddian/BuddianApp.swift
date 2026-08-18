@@ -1,4 +1,5 @@
 import SwiftUI
+import FirebaseCore
 
 @main
 struct BuddianApp: App {
@@ -6,6 +7,7 @@ struct BuddianApp: App {
     @StateObject private var userStore = UserStore.shared
 
     init() {
+        FirebaseApp.configure()
         IAPManager.shared.configure()
     }
 

@@ -24,7 +24,7 @@ final class BuddianUITests: XCTestCase {
     private var seededArguments: [String] {
         [
             "-UITestReset",
-            "-UITestToken", "uitest-fake-token",
+            "-UITestToken", "uitest-fake-token-123456",
             "-UITestUID", "12345",
             "-UITestEmail", "uitest@buddian.test",
         ]
@@ -58,6 +58,9 @@ final class BuddianUITests: XCTestCase {
         let app = launchApp(arguments: seededArguments)
         XCTAssertTrue(app.tabBars.firstMatch.waitForExistence(timeout: 20))
         app.tabBars.buttons["Profile"].tap()
+        let emailLabel = NSPredicate(format: "label CONTAINS %@", "uitest@buddian.test")
+        XCTAssertTrue(app.staticTexts.matching(emailLabel).firstMatch.waitForExistence(timeout: 20))
+        app.swipeUp()
         XCTAssertTrue(app.buttons["Log Out"].waitForExistence(timeout: 20))
         app.buttons["Log Out"].tap()
         waitForLoginScreen(app)
@@ -74,19 +77,19 @@ final class BuddianUITests: XCTestCase {
         XCTAssertTrue(app.searchFields["Search videos..."].waitForExistence(timeout: 20))
     }
 
-    func testCreateShowsPurchaseGateWithoutStudioAccess() {
+    func testCreateShowsFormWithFreeVideoAvailable() {
         let app = launchApp(arguments: seededArguments)
         XCTAssertTrue(app.tabBars.firstMatch.waitForExistence(timeout: 20))
         app.tabBars.buttons["Create"].tap()
-        XCTAssertTrue(app.staticTexts["Everyone can create"].waitForExistence(timeout: 20))
-        XCTAssertTrue(app.buttons["Plans and Extra AI Credits"].exists)
+        XCTAssertTrue(app.buttons["Standard"].waitForExistence(timeout: 20))
+        XCTAssertTrue(app.buttons["Long-form"].exists)
     }
 
-    func testStudioShowsPurchaseGateWithoutStudioAccess() {
+    func testStudioShowsEmptyStateForFreshUser() {
         let app = launchApp(arguments: seededArguments)
         XCTAssertTrue(app.tabBars.firstMatch.waitForExistence(timeout: 20))
         app.tabBars.buttons["Studio"].tap()
-        XCTAssertTrue(app.staticTexts["Everyone can create"].waitForExistence(timeout: 20))
+        XCTAssertTrue(app.staticTexts["No videos yet"].waitForExistence(timeout: 20))
     }
 
     func testAssetsOpensWithSearchField() {
@@ -110,6 +113,9 @@ final class BuddianUITests: XCTestCase {
         XCTAssertTrue(app.buttons["Restore Purchases"].waitForExistence(timeout: 20))
 
         accountSegment.tap()
+        let emailLabel = NSPredicate(format: "label CONTAINS %@", "uitest@buddian.test")
+        XCTAssertTrue(app.staticTexts.matching(emailLabel).firstMatch.waitForExistence(timeout: 20))
+        app.swipeUp()
         XCTAssertTrue(app.buttons["Log Out"].waitForExistence(timeout: 20))
     }
 }

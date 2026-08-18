@@ -6,6 +6,14 @@
 #   -t/--tests "1 3 5"  Run only the listed tests by number (non-interactive)
 #   -h/--help           Show help
 #   DESTINATION         xcodebuild destination (default: first available iPhone simulator)
+#
+# The suite signs in as the server-side sandbox account uitest@buddian.test
+# (via the ALLOW_TEST_TOKEN_BYPASS token). Before the run the account is
+# ensured to exist with a sandbox credit lot; after the run the account and
+# all of its content are deleted and the simulator is logged out, so nobody
+# accidentally keeps using the test account. Set TEST_KEEP_ACCOUNT=1 to keep
+# it for manual debugging. Server connection can be overridden with
+# BUDDIAN_HOST, BUDDIAN_PATH and BUDDIAN_API.
 
 set -o pipefail
 
@@ -32,6 +40,12 @@ show_help() {
   echo "Arguments:"
   echo "  DESTINATION        xcodebuild destination, e.g. 'platform=iOS Simulator,name=iPhone 17e'"
   echo "                     (default: first available iPhone simulator)"
+  echo ""
+  echo "The sandbox test account (uitest@buddian.test) is prepared before the run and"
+  echo "deleted - with all its content - afterwards; the simulator is logged out too."
+  echo "Set TEST_KEEP_ACCOUNT=1 to keep it for debugging. Server connection:"
+  echo "BUDDIAN_HOST (default buddian.com), BUDDIAN_PATH (default prod/buddian),"
+  echo "BUDDIAN_API (default https://api.buddian.com)."
   echo ""
   echo "Examples:"
   echo "  $(basename "$0")"
@@ -89,6 +103,109 @@ if [ -z "$DESTINATION" ]; then
   DESTINATION="platform=iOS Simulator,name=$SIM_NAME"
   echo "Using simulator: $SIM_NAME" >&2
 fi
+
+# --- Test account management (server-side sandbox user) ---
+# The UI tests sign in as uitest@buddian.test via the TEST_BYPASS_TOKEN. The
+# API auto-creates the account on first use; we grant it a sandbox credit lot
+# before the run and delete the account + all its content + the simulator
+# session afterwards, so no one is ever left logged in as the test user.
+BUDDIAN_HOST="${BUDDIAN_HOST:-buddian.com}"
+BUDDIAN_PATH="${BUDDIAN_PATH:-prod/buddian}"
+BUDDIAN_API="${BUDDIAN_API:-https://api.buddian.com}"
+TEST_BYPASS_TOKEN="${TEST_BYPASS_TOKEN:-uitest-fake-token-123456}"
+POSTGRES_CONTAINER=""; POSTGRES_USER=""; POSTGRES_DB=""
+
+ssh_remote() { ssh "$BUDDIAN_HOST" "$@"; }
+
+ensure_remote_env() {
+  [ -n "$POSTGRES_CONTAINER" ] && return 0
+  local raw prefix
+  raw=$(ssh_remote "grep -E '^(CONTAINER_PREFIX|POSTGRES_USER|POSTGRES_DB)=' '$BUDDIAN_PATH/.config/.env'" 2>/dev/null)
+  prefix=$(printf '%s\n' "$raw" | sed -n 's/^CONTAINER_PREFIX=//p' | tail -1)
+  POSTGRES_CONTAINER="${prefix:+$prefix-db}"; POSTGRES_CONTAINER="${POSTGRES_CONTAINER:-buddian-db}"
+  POSTGRES_USER=$(printf '%s\n' "$raw" | sed -n 's/^POSTGRES_USER=//p' | tail -1); POSTGRES_USER="${POSTGRES_USER:-trust}"
+  POSTGRES_DB=$(printf '%s\n' "$raw" | sed -n 's/^POSTGRES_DB=//p' | tail -1); POSTGRES_DB="${POSTGRES_DB:-trust}"
+}
+
+ensure_test_account() {
+  header "Preparing test account (uitest@buddian.test)"
+  # 1. Force account creation via the API bypass (ensure_user) - idempotent
+  if curl -fsS -o /dev/null -H "Authorization: Bearer $TEST_BYPASS_TOKEN" "$BUDDIAN_API/api/v1/users/me" 2>/dev/null; then
+    ok "API session established"
+  else
+    warn "API session request failed (tests will likely fail)"
+  fi
+  # 2. Grant the permanent sandbox credit lot so the Create form is reachable
+  ensure_remote_env
+  local sql
+  sql=$(cat <<'SQL'
+INSERT INTO generation_credit_lots (user_id, source_type, source_reference, granted_seconds, remaining_seconds, available_at, expires_at, metadata)
+SELECT id, 'extra', 'uitest_sandbox_credit', 64, 64, now(), NULL, '{"kind":"uitest_sandbox"}'::jsonb
+FROM users WHERE firebase_uid = 'uitest-fake-uid'
+ON CONFLICT (source_type, source_reference) DO NOTHING;
+UPDATE users SET generation_seconds_balance = (
+  SELECT COALESCE(SUM(remaining_seconds), 0)
+  FROM generation_credit_lots WHERE user_id = users.id
+), updated_at = now() WHERE firebase_uid = 'uitest-fake-uid';
+SQL
+)
+  if ssh_remote "docker exec -i $POSTGRES_CONTAINER psql -U $POSTGRES_USER -d $POSTGRES_DB" <<<"$sql" >/dev/null 2>&1; then
+    ok "Sandbox credit granted"
+  else
+    warn "Could not grant sandbox credit (tests may fail on the Create form)"
+  fi
+}
+
+cleanup_test_account() {
+  header "Cleaning up test account"
+  ensure_remote_env
+  local uid
+  uid=$(ssh_remote "docker exec $POSTGRES_CONTAINER psql -U $POSTGRES_USER -d $POSTGRES_DB -tA -c \"SELECT id FROM users WHERE firebase_uid = 'uitest-fake-uid'\"" 2>/dev/null | tr -d '[:space:]')
+  if [ -z "$uid" ]; then
+    ok "No test user to remove"
+    return 0
+  fi
+  # follows has NO ACTION FKs to users; everything else cascades from the
+  # users row (generations, videos, credit lots, likes, prampta, ...).
+  local sql
+  sql=$(printf "DELETE FROM follows WHERE creator_id = %s OR follower_id = %s;\nDELETE FROM users WHERE id = %s;" "$uid" "$uid" "$uid")
+  if ssh_remote "docker exec -i $POSTGRES_CONTAINER psql -U $POSTGRES_USER -d $POSTGRES_DB" <<<"$sql" >/dev/null 2>&1; then
+    ok "Test user #$uid and all content deleted (cascades: videos, generations, credits, likes, ...)"
+  else
+    fail "Could not remove test user #$uid"
+  fi
+  if ssh_remote "docker exec $POSTGRES_CONTAINER rm -rf /storage/generations/$uid" 2>/dev/null; then
+    ok "Storage cleaned"
+  else
+    warn "No storage dir to remove"
+  fi
+}
+
+clear_simulator_session() {
+  # Launch the app with -UITestReset so the keychain token and UserDefaults
+  # from the test session are cleared - the next manual launch stays logged out.
+  local sim
+  sim=$(xcrun simctl list devices booted 2>/dev/null | grep -E 'iPhone|iPad' | head -1 | grep -oE '[0-9A-F-]{36}' | head -1)
+  [ -z "$sim" ] && { warn "No booted simulator to log out"; return 0; }
+  if xcrun simctl launch "$sim" com.humanratedai.Buddian -UITestReset >/dev/null 2>&1; then
+    ok "Simulator logged out of the test account"
+    xcrun simctl terminate "$sim" com.humanratedai.Buddian >/dev/null 2>&1 || true
+  else
+    warn "Could not reset the simulator session (app not installed?)"
+  fi
+}
+
+TESTS_RAN=0
+cleanup_if_ran() {
+  [ "$TESTS_RAN" = 1 ] || return 0
+  if [ "${TEST_KEEP_ACCOUNT:-0}" = "1" ]; then
+    warn "TEST_KEEP_ACCOUNT=1 - keeping test account and simulator session"
+    return 0
+  fi
+  cleanup_test_account
+  clear_simulator_session
+}
+trap cleanup_if_ran EXIT
 
 # --- Helpers ---
 ask_open() {
@@ -294,8 +411,11 @@ TOTAL_STEPS=${#SELECTED[@]}
 PASS_COUNT=0; FAIL_COUNT=0
 SHOT_LINES=()
 
+ensure_test_account
+
 for idx in "${SELECTED[@]}"; do
   name="${TEST_NAMES[$idx]}"
+  TESTS_RAN=1
   echo; echo -e "${BOLD}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━${NC}"
   header "$((PASS_COUNT + FAIL_COUNT + 1))/$TOTAL_STEPS: $(humanize "$name")"
   timer_start

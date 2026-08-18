@@ -42,6 +42,7 @@ fastlane/test_output
 # Build logs
 build.log
 error.log
+test.log
 
 # UI test artifacts (test.sh "keep" copies results here)
 test-results/

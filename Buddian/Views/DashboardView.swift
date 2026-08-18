@@ -20,30 +20,28 @@ struct DashboardView: View {
     }()
 
     var body: some View {
-        NavigationStack {
-            Group {
-                if let dashboard {
-                    List {
-                        totalsSection(dashboard)
-                        todaySection(dashboard)
-                        dailySection(dashboard.daily)
-                        videosSection(dashboard.videos)
-                    }
-                    .listStyle(.insetGrouped)
-                } else if isLoading {
-                    ProgressView("Loading dashboard...")
-                } else {
-                    EmptyStateView(
-                        icon: "chart.bar",
-                        title: "No earnings yet",
-                        message: "Create videos and get views to start earning."
-                    )
+        Group {
+            if let dashboard {
+                List {
+                    totalsSection(dashboard)
+                    todaySection(dashboard)
+                    dailySection(dashboard.daily)
+                    videosSection(dashboard.videos)
                 }
+                .listStyle(.insetGrouped)
+            } else if isLoading {
+                ProgressView("Loading dashboard...")
+            } else {
+                EmptyStateView(
+                    icon: "chart.bar",
+                    title: "No earnings yet",
+                    message: "Create videos and get views to start earning."
+                )
             }
-            .navigationTitle("Dashboard")
-            .refreshable { await load() }
-            .task { await load() }
         }
+        .navigationTitle("Dashboard")
+        .refreshable { await load() }
+        .task { await load() }
     }
 
     private func totalsSection(_ data: DashboardResponse) -> some View {
@@ -132,7 +130,7 @@ struct DashboardView: View {
             } else {
                 ForEach(videos, id: \.videoId) { video in
                     HStack {
-                        if let string = video.thumbnailUrl, let url = URL(string: string) {
+                        if let string = video.thumbnailUrl, let url = APIClient.resolvedURL(string) {
                             AsyncImage(url: url) { phase in
                                 switch phase {
                                 case .success(let image):
@@ -186,5 +184,7 @@ struct DashboardView: View {
 }
 
 #Preview {
-    DashboardView()
+    NavigationStack {
+        DashboardView()
+    }
 }

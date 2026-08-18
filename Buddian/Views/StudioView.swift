@@ -89,6 +89,9 @@ struct StudioView: View {
     }
 
     private func load() async {
+        if userStore.user == nil {
+            await userStore.refresh()
+        }
         isLoading = true
         errorMessage = nil
         do {
@@ -374,6 +377,7 @@ private struct StudioVideoDetailView: View {
     }
 }
 
+@MainActor
 extension MyVideo {
     var createdAtDate: Date? {
         guard let createdAt else { return nil }
@@ -382,7 +386,7 @@ extension MyVideo {
 
     var resultURL: URL? {
         guard let resultUrl, !resultUrl.isEmpty else { return nil }
-        return URL(string: resultUrl)
+        return APIClient.resolvedURL(resultUrl)
     }
 }
 

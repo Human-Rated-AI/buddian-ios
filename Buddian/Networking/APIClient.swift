@@ -19,7 +19,7 @@ class APIClient {
         sessionToken = SessionManager.shared.sessionToken
     }
 
-    private static func configuredBaseURL() -> URL {
+    nonisolated private static func configuredBaseURL() -> URL {
         let args = ProcessInfo.processInfo.arguments
         if let index = args.firstIndex(of: "-UITestBaseURL"), index + 1 < args.count,
            let url = URL(string: args[index + 1]) {
@@ -27,6 +27,19 @@ class APIClient {
         }
         return URL(string: "https://api.buddian.com")!
     }
+
+    /// Resolves media URLs returned by the API. The backend serves relative
+    /// paths (e.g. `/storage/generations/1/thumbs/2.jpg`), and nginx on the
+    /// web host (not the API host) serves those files.
+    nonisolated static func resolvedURL(_ path: String?) -> URL? {
+        guard let path, !path.isEmpty else { return nil }
+        if let url = URL(string: path), url.scheme != nil {
+            return url
+        }
+        return URL(string: path, relativeTo: mediaBaseURL)?.absoluteURL
+    }
+
+    private nonisolated static let mediaBaseURL = URL(string: "https://buddian.com")!
 
     // MARK: - Core request
 

@@ -414,7 +414,7 @@ extension Asset {
 
     var referenceImageURL: URL? {
         guard let referenceImageUrl, !referenceImageUrl.isEmpty else { return nil }
-        return URL(string: referenceImageUrl)
+        return APIClient.resolvedURL(referenceImageUrl)
     }
 }
 

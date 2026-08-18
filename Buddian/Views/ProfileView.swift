@@ -77,7 +77,11 @@ struct ProfileView: View {
                 }
 
                 Section {
-                    LabeledContent("Earned", value: "$\(String(format: "%.2f", user.fiatEarnedUsd))")
+                    NavigationLink {
+                        DashboardView()
+                    } label: {
+                        LabeledContent("Earned", value: "$\(String(format: "%.2f", user.fiatEarnedUsd))")
+                    }
                 } header: {
                     Text("Revenue")
                 } footer: {
@@ -105,6 +109,26 @@ struct ProfileView: View {
                 Section {
                     if let daily = user.dailyFreeVideo.remainingSeconds.optionalPositive {
                         Text("Free short video today: up to \(daily)s")
+                    }
+                }
+            } else if userStore.isLoading {
+                Section {
+                    HStack {
+                        ProgressView()
+                        Text("Loading account...")
+                            .foregroundStyle(.secondary)
+                    }
+                }
+            } else {
+                Section {
+                    Label("Couldn't load account", systemImage: "exclamationmark.triangle")
+                        .foregroundStyle(.secondary)
+                } footer: {
+                    Text(userStore.errorMessage ?? "Check your connection and try again.")
+                }
+                Section {
+                    Button("Retry") {
+                        Task { await userStore.refresh() }
                     }
                 }
             }

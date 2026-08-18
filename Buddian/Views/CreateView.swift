@@ -4,6 +4,7 @@ import UniformTypeIdentifiers
 
 struct CreateView: View {
     @ObservedObject var userStore = UserStore.shared
+    @ObservedObject private var generation = GenerationManager.shared
     @StateObject private var iapManager = IAPManager.shared
 
     // Catalog
@@ -29,16 +30,7 @@ struct CreateView: View {
     @State private var isPickingLastFrame = false
 
     // Submission
-    @State private var isSubmitting = false
-    @State private var isPolling = false
-    @State private var progressText = ""
-    @State private var jobID: Int?
     @State private var errorMessage: String?
-    @State private var safetyBlocked = false
-    @State private var pramptaDenied = false
-    @State private var pramptaDetail = ""
-    @State private var pramptaConnectRequired = false
-    @State private var failedPrompts: [String] = []
     @State private var showPurchases = false
 
     enum CreateMode: String, CaseIterable {
@@ -51,7 +43,7 @@ struct CreateView: View {
             Group {
                 if userStore.user == nil && userStore.isLoading {
                     ProgressView("Loading...")
-                } else if !userStore.studioAccess {
+                } else if !canCreateNow {
                     PurchaseGateView { showPurchases = true }
                 } else {
                     createForm
@@ -77,8 +69,16 @@ struct CreateView: View {
             .sheet(isPresented: $isPickingLastFrame) {
                 lastFramePicker
             }
+            .alert("Something went wrong", isPresented: .init(
+                get: { errorMessage != nil },
+                set: { if !$0 { errorMessage = nil } }
+            )) {
+                Button("OK", role: .cancel) { errorMessage = nil }
+            } message: {
+                Text(errorMessage ?? "")
+            }
             .overlay {
-                if isPolling || isSubmitting {
+                if generation.isActive || generation.isSubmitting {
                     progressOverlay
                 }
             }
@@ -89,6 +89,15 @@ struct CreateView: View {
     }
 
     // MARK: - Form
+
+    /// The user can create when the free daily video is still available or they
+    /// have paid generation seconds. The purchase gate only appears once both
+    /// are exhausted (e.g. after the free video is created, until the next day).
+    private var canCreateNow: Bool {
+        guard let user = userStore.user else { return false }
+        return (user.dailyFreeVideo.eligible && user.dailyFreeVideo.remainingSeconds > 0)
+            || user.generationBalance.total > 0
+    }
 
     private var createForm: some View {
         Form {
@@ -214,7 +223,7 @@ struct CreateView: View {
             }
 
             Section {
-                PrimaryButton(title: generateButtonTitle, action: submit, isDisabled: !canGenerate || isSubmitting || isPolling)
+                PrimaryButton(title: generateButtonTitle, action: submit, isDisabled: !canGenerate || generation.isSubmitting || generation.isActive)
             }
         }
     }
@@ -285,7 +294,7 @@ struct CreateView: View {
             }
 
             Section {
-                PrimaryButton(title: "Generate Long-Form Video", action: submit, isDisabled: !canGenerate || isSubmitting || isPolling)
+                PrimaryButton(title: "Generate Long-Form Video", action: submit, isDisabled: !canGenerate || generation.isSubmitting || generation.isActive)
             }
         }
     }
@@ -366,7 +375,7 @@ struct CreateView: View {
                 ProgressView()
                     .controlSize(.large)
                     .tint(.white)
-                Text(progressText)
+                Text(generation.progressText)
                     .font(.headline)
                     .foregroundStyle(.white)
                     .multilineTextAlignment(.center)
@@ -374,7 +383,7 @@ struct CreateView: View {
                     .font(.caption)
                     .foregroundStyle(.white.opacity(0.7))
 
-                if safetyBlocked {
+                if generation.safetyBlocked {
                     Button("Suggest a safe prompt") {
                         Task { await suggestSafePrompt() }
                     }
@@ -382,27 +391,27 @@ struct CreateView: View {
                     .tint(Color.accentColor)
 
                     Button("Edit manually") {
-                        dismissProgress()
+                        generation.dismiss()
                     }
                     .foregroundStyle(.white)
                 }
 
-                if pramptaDenied {
+                if generation.pramptaDenied {
                     VStack(spacing: 8) {
                         Text("PRAMPTA Protection: Generation Declined")
                             .font(.headline)
                             .foregroundStyle(.orange)
-                        Text(pramptaDetail)
+                        Text(generation.pramptaDetail)
                             .font(.caption)
                             .foregroundStyle(.white.opacity(0.9))
                             .multilineTextAlignment(.center)
-                        Button("OK") { dismissProgress() }
+                        Button("OK") { generation.dismiss() }
                             .buttonStyle(.borderedProminent)
                             .tint(.orange)
                     }
                 }
 
-                if pramptaConnectRequired {
+                if generation.pramptaConnectRequired {
                     Button("Connect Prampta") {
                         Task { await connectPrampta() }
                     }
@@ -410,7 +419,7 @@ struct CreateView: View {
                     .tint(Color.accentColor)
                 }
 
-                if let errorMessage, !safetyBlocked, !pramptaDenied {
+                if let errorMessage, !generation.safetyBlocked, !generation.pramptaDenied {
                     Text(errorMessage)
                         .font(.subheadline)
                         .foregroundStyle(.white.opacity(0.9))
@@ -534,10 +543,10 @@ struct CreateView: View {
     // MARK: - Submission
 
     private func submit() {
-        guard let modelID else { return }
+        guard let modelID, !generation.isActive, !generation.isSubmitting else { return }
         resetGeneration()
-        isSubmitting = true
-        progressText = "Submitting..."
+        let submittedPrompt = mode == .longForm ? topic : prompt
+        generation.beginSubmit()
 
         Task {
             do {
@@ -566,14 +575,10 @@ struct CreateView: View {
                 guard let jobID = Int(response.jobId) else {
                     throw APIError.decodingFailed(NSError(domain: "create", code: -1, userInfo: [NSLocalizedDescriptionKey: "Invalid job id"]))
                 }
-                self.jobID = jobID
-                isSubmitting = false
-                isPolling = true
-                progressText = "Job queued (ID: \(jobID)). Polling..."
                 prompt = ""
-                await poll(jobID: jobID, multiClip: mode == .longForm)
+                generation.start(jobID: jobID, multiClip: mode == .longForm, prompt: submittedPrompt)
             } catch {
-                isSubmitting = false
+                generation.endSubmit()
                 errorMessage = error.localizedDescription
                 NSLog("[Create] Submit failed: \(error)")
             }
@@ -591,96 +596,22 @@ struct CreateView: View {
         )]
     }
 
-    private func poll(jobID: Int, multiClip: Bool) async {
-        let maxAttempts = multiClip ? 1440 : 120
-        for attempt in 0..<maxAttempts {
-            try? await Task.sleep(nanoseconds: 5_000_000_000)
-            do {
-                let status = try await APIClient.shared.fetchGenerationStatus(jobId: jobID)
-                if status.status == "completed" {
-                    isPolling = false
-                    progressText = "Done!"
-                    await userStore.refresh()
-                    if let url = status.resultUrl {
-                        openResult(url: url, jobID: jobID)
-                    }
-                    return
-                }
-                if status.status == "failed" {
-                    isPolling = false
-                    if status.isSafetyBlocked {
-                        safetyBlocked = true
-                        progressText = "This prompt was blocked by the video provider's safety policy."
-                        failedPrompts.append(prompt.isEmpty ? topic : prompt)
-                    } else if status.isPramptaDenied {
-                        pramptaDenied = true
-                        pramptaDetail = status.statusDetail ?? status.pramptaStatusDetail ?? "Generation declined by PRAMPTA policy."
-                        progressText = ""
-                    } else if status.pramptaConnectRequired {
-                        pramptaConnectRequired = true
-                        progressText = "Prampta connection required."
-                    } else {
-                        errorMessage = status.statusDetail ?? "Generation failed"
-                        progressText = "Failed: \(status.statusDetail ?? "Unknown error")"
-                    }
-                    return
-                }
-                progressText = progressText(for: status, attempt: attempt)
-            } catch {
-                errorMessage = error.localizedDescription
-                NSLog("[Create] Poll failed: \(error)")
-                if attempt > maxAttempts - 2 {
-                    isPolling = false
-                    progressText = "Generation timed out"
-                    return
-                }
-            }
-        }
-        isPolling = false
-        progressText = "Generation timed out"
-    }
-
-    private func progressText(for status: GenerationStatus, attempt: Int) -> String {
-        if ["pending", "running"].contains(status.pramptaStatus ?? "") {
-            return "Checking Prampta authorization..."
-        }
-        if status.isMultiClip && status.totalClips > 0 {
-            if status.clipsGenerated >= status.totalClips {
-                return "Assembling final video (concatenating \(status.totalClips) clips)..."
-            }
-            let percent = Int(Double(status.clipsGenerated) / Double(status.totalClips) * 100)
-            return "Generating clip \(status.clipsGenerated + 1)/\(status.totalClips) — \(percent)%"
-        }
-        return "Rendering... \((attempt + 1) * 5)s elapsed"
-    }
-
-    private func openResult(url: String, jobID: Int) {
-        // Present the watch screen for the finished video.
-        dismissProgress()
-        let watch = VideoPlayerView(videoId: jobID, initialTitle: nil)
-        if let scene = UIApplication.shared.connectedScenes.first as? UIWindowScene,
-           let root = scene.windows.first?.rootViewController {
-            let hosting = UIHostingController(rootView: watch)
-            root.present(hosting, animated: true)
-        }
-    }
-
     private func suggestSafePrompt() async {
         let current = prompt.isEmpty ? topic : prompt
         do {
             let response = try await APIClient.shared.suggestSafePrompt(
                 prompt: current,
-                failedPrompts: failedPrompts
+                failedPrompts: generation.failedPrompts
             )
-            failedPrompts.append(current)
+            generation.failedPrompts.append(current)
             if mode == .standard {
                 prompt = response.suggested
             } else {
                 topic = response.suggested
             }
-            dismissProgress()
+            generation.dismiss()
         } catch {
-            progressText = "Could not generate a suggestion. Please edit the prompt manually."
+            generation.progressText = "Could not generate a suggestion. Please edit the prompt manually."
             NSLog("[Create] Suggest failed: \(error)")
         }
     }
@@ -692,34 +623,26 @@ struct CreateView: View {
                 await UIApplication.shared.open(url)
             }
         } catch {
-            progressText = error.localizedDescription
+            generation.progressText = error.localizedDescription
             NSLog("[Create] Prampta connect failed: \(error)")
         }
     }
 
     private func resetGeneration() {
-        jobID = nil
-        isPolling = false
-        safetyBlocked = false
-        pramptaDenied = false
-        pramptaConnectRequired = false
+        generation.failedPrompts = []
+        generation.errorMessage = nil
+        generation.safetyBlocked = false
+        generation.pramptaDenied = false
+        generation.pramptaDetail = ""
+        generation.pramptaConnectRequired = false
         errorMessage = nil
-    }
-
-    private func dismissProgress() {
-        isPolling = false
-        isSubmitting = false
-        safetyBlocked = false
-        pramptaDenied = false
-        pramptaConnectRequired = false
-        progressText = ""
     }
 }
 
 extension MyVideo {
     var thumbnailURL: URL? {
         guard let thumbnailUrl, !thumbnailUrl.isEmpty else { return nil }
-        return URL(string: thumbnailUrl)
+        return APIClient.resolvedURL(thumbnailUrl)
     }
 }
 

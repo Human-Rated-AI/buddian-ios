@@ -14,6 +14,10 @@ struct VideoPlayerView: View {
     @State private var isLoading = true
     @State private var errorMessage: String?
     @State private var player: AVPlayer?
+    @State private var isBuffering = false
+    @State private var playbackError: String?
+    @State private var timeControlObserver: NSKeyValueObservation?
+    @State private var playbackItemObserver: NSKeyValueObservation?
 
     private let viewTracker = ViewTracker()
 
@@ -86,6 +90,10 @@ struct VideoPlayerView: View {
                 await load()
             }
             .onDisappear {
+                timeControlObserver?.invalidate()
+                playbackItemObserver?.invalidate()
+                timeControlObserver = nil
+                playbackItemObserver = nil
                 viewTracker.flush(videoId: videoId)
                 player?.pause()
             }
@@ -101,6 +109,27 @@ struct VideoPlayerView: View {
                 .frame(maxWidth: .infinity)
                 .aspectRatio(16 / 9, contentMode: .fit)
                 .clipShape(RoundedRectangle(cornerRadius: 12))
+                .overlay {
+                    if let playbackError {
+                        VStack(spacing: 8) {
+                            Image(systemName: "exclamationmark.triangle")
+                                .font(.title)
+                            Text(playbackError)
+                                .font(.caption)
+                                .multilineTextAlignment(.center)
+                        }
+                        .foregroundStyle(.white)
+                        .padding()
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                        .background(.black.opacity(0.6))
+                    } else if isBuffering {
+                        ProgressView()
+                            .controlSize(.large)
+                            .tint(.white)
+                            .padding()
+                            .background(.black.opacity(0.4), in: RoundedRectangle(cornerRadius: 12))
+                    }
+                }
         } else {
             Rectangle()
                 .fill(.quaternary)
@@ -120,17 +149,45 @@ struct VideoPlayerView: View {
             self.details = details
             likeCount = 0
             liked = false
-            if let resultUrl = details.resultUrl, let url = URL(string: resultUrl) {
+            if let resultUrl = details.resultUrl, let url = APIClient.resolvedURL(resultUrl) {
                 let player = AVPlayer(url: url)
                 self.player = player
                 viewTracker.attach(to: player, videoId: videoId)
+                setupPlaybackObservers(player)
                 player.play()
+            } else {
+                playbackError = "This video has no media file."
             }
         } catch {
             errorMessage = error.localizedDescription
             NSLog("[VideoPlayer] Load failed: \(error)")
         }
         isLoading = false
+    }
+
+    private func setupPlaybackObservers(_ player: AVPlayer) {
+        timeControlObserver = player.observe(\.timeControlStatus, options: [.initial, .new]) { observedPlayer, _ in
+            DispatchQueue.main.async {
+                switch observedPlayer.timeControlStatus {
+                case .playing:
+                    isBuffering = false
+                    playbackError = nil
+                case .waitingToPlayAtSpecifiedRate:
+                    isBuffering = true
+                default:
+                    isBuffering = false
+                }
+            }
+        }
+        playbackItemObserver = player.currentItem?.observe(\.status, options: [.new]) { item, _ in
+            DispatchQueue.main.async {
+                if item.status == .failed {
+                    isBuffering = false
+                    playbackError = item.error?.localizedDescription ?? "Video playback failed."
+                    NSLog("[VideoPlayer] Playback failed: \(String(describing: item.error))")
+                }
+            }
+        }
     }
 
     private func toggleLike() async {

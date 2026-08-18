@@ -37,6 +37,7 @@
 		A10001000000000000000039 /* APIClient+Social.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10002000000000000000039; };
 		A1000100000000000000003A /* APIClient+Assets.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1000200000000000000003A; };
 		A1000100000000000000003B /* UserStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1000200000000000000003B; };
+		A10001000000000000000046 /* GenerationManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10002000000000000000046; };
 		A1000100000000000000003C /* PurchaseGateView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1000200000000000000003C; };
 		A1000100000000000000003D /* FeedView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1000200000000000000003D; };
 		A1000100000000000000003E /* VideoPlayerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1000200000000000000003E; };
@@ -90,6 +91,7 @@
 		A10002000000000000000039 /* APIClient+Social.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "APIClient+Social.swift"; sourceTree = "<group>"; };
 		A1000200000000000000003A /* APIClient+Assets.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "APIClient+Assets.swift"; sourceTree = "<group>"; };
 		A1000200000000000000003B /* UserStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UserStore.swift; sourceTree = "<group>"; };
+		A10002000000000000000046 /* GenerationManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GenerationManager.swift; sourceTree = "<group>"; };
 		A1000200000000000000003C /* PurchaseGateView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PurchaseGateView.swift; sourceTree = "<group>"; };
 		A1000200000000000000003D /* FeedView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FeedView.swift; sourceTree = "<group>"; };
 		A1000200000000000000003E /* VideoPlayerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VideoPlayerView.swift; sourceTree = "<group>"; };
@@ -202,6 +204,7 @@
 				A10002000000000000000039 /* APIClient+Social.swift */,
 				A1000200000000000000003A /* APIClient+Assets.swift */,
 				A1000200000000000000003B /* UserStore.swift */,
+				A10002000000000000000046 /* GenerationManager.swift */,
 			);
 			path = Networking;
 			sourceTree = "<group>";
@@ -372,6 +375,7 @@
 				A10001000000000000000039 /* APIClient+Social.swift in Sources */,
 				A1000100000000000000003A /* APIClient+Assets.swift in Sources */,
 				A1000100000000000000003B /* UserStore.swift in Sources */,
+				A10001000000000000000046 /* GenerationManager.swift in Sources */,
 				A1000100000000000000003C /* PurchaseGateView.swift in Sources */,
 				A1000100000000000000003D /* FeedView.swift in Sources */,
 				A1000100000000000000003E /* VideoPlayerView.swift in Sources */,
